@@ -223,6 +223,11 @@ textarea { resize: vertical; }
 .primary:hover { background: var(--accent-dark); }
 .whatsapp { background: var(--green); }
 .secondary { background: #68738b; }
+.submit-status {
+  min-height: 24px;
+  margin: 0 0 12px;
+  font-weight: 700;
+}
 
 @media (max-width: 700px) {
   .page { margin: 0; border-radius: 0; padding: 14px; }
