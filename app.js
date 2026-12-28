@@ -107,95 +107,6 @@ for (let i = 0; i < equipmentItems.length; i++) {
   equipmentTable.append(row);
 }
 
-function formSummary() {
-  const form = document.getElementById("review-form");
-  const data = new FormData(form);
-  const sections = {
-    general: { title: "פרטים כלליים", lines: [] },
-    safety: { title: "תדריך בטיחות ואחזקת הטרקטורון בישובים", lines: [] },
-    shed: { title: "סככת טרקטורון כיבוי", lines: [] },
-    vehicle: { title: "פרטי טרקטורון כיבוי", lines: [] },
-    equipment: { title: "סטטוס ציוד נלווה", lines: [] },
-    notes: { title: "דוחות והערות", lines: [] }
-  };
-  const baseLabels = {
-    unit: "שם יחידה",
-    station: "שם התחנה",
-    chief: "שם מוסך מרכזי",
-    manager: "מפקד תחנה",
-    volunteers: "סד״כ מתנדבים ביחידה",
-    crew: "מספר מתנדבים במרכב",
-    district: "תחנה אזורית",
-    date: "תאריך הבדיקה",
-    maintenance_status: "מצב תחזוקת הכלי",
-    required_action: "פעולה נדרשת",
-    ppe: "ציוד מיגון אישי",
-    control: "שליטה ותפעול מכשיר הקשר",
-    general: "תקינות כללית",
-    vehicle_number: "מספר הרכב",
-    pump_name: "שם משאבה כיבוי",
-    insurance_primary: "תוקף ביטוח",
-    insurance_secondary: "תוקף טסט שנתי",
-    tractor_service: "תאריך טיפול בטרקטורון",
-    pump_service: "תאריך טיפול בכיבוי",
-    pump_maintenance: "תחזוקת משאבה",
-    hose_output: "תפוקת צינור ימים",
-    tank_condition: "מצב מיכלים ומים",
-    review_notes: "התייחסות נציגי היחידה הישובית",
-    recommendations: "התייחסות מבצע הביקורת",
-    summary: "סיכום כללי",
-    commander: "שם מבצע הביקורת"
-  };
-  const generalFields = new Set(["unit", "station", "chief", "manager", "volunteers", "crew", "district", "date"]);
-  const vehicleFields = new Set([
-    "vehicle_number", "pump_name", "insurance_primary", "insurance_secondary",
-    "tractor_service", "pump_service", "pump_maintenance", "hose_output", "tank_condition"
-  ]);
-  const notesFields = new Set(["review_notes", "recommendations", "summary", "commander"]);
-
-  for (const [key, value] of data.entries()) {
-    if (!value) continue;
-    if (baseLabels[key]) {
-      const section = generalFields.has(key) ? sections.general
-        : key === "maintenance_status" || key === "required_action" ? sections.safety
-          : key === "ppe" || key === "control" || key === "general" ? sections.shed
-            : vehicleFields.has(key) ? sections.vehicle
-              : notesFields.has(key) ? sections.notes
-                : null;
-      if (section) section.lines.push(`${baseLabels[key]}: ${value}`);
-      continue;
-    }
-
-    const reviewMatch = /^review_(\d+)$/.exec(key);
-    if (reviewMatch) {
-      const index = Number(reviewMatch[1]) - 1;
-      sections.safety.lines.push(`תדריך ${reviewMatch[1]} - ${reviewItems[index]}: ${value}`);
-      continue;
-    }
-
-    const trafficMatch = /^traffic_(\d+)_(status|improvement|issue|notes)$/.exec(key);
-    if (trafficMatch) {
-      const index = Number(trafficMatch[1]);
-      const fieldLabels = { status: "מצב", improvement: "שיפור", issue: "תקלה", notes: "הערות" };
-      sections.shed.lines.push(`${trafficItems[index]} - ${fieldLabels[trafficMatch[2]]}: ${value}`);
-      continue;
-    }
-
-    const equipmentMatch = /^equipment_(\d+)_(count|actual)$/.exec(key);
-    if (equipmentMatch) {
-      const index = Number(equipmentMatch[1]);
-      const fieldLabel = equipmentMatch[2] === "count" ? "מפתח" : "מצאי בפועל";
-      sections.equipment.lines.push(`${equipmentItems[index][0]} - ${fieldLabel}: ${value}`);
-      continue;
-    }
-  }
-  const summary = Object.values(sections)
-    .filter(section => section.lines.length)
-    .map(section => `${section.title}\n${section.lines.join("\n")}`)
-    .join("\n\n");
-  return `טופס ביקורת מרכבות האש מחוז צפון\n\n${summary}`;
-}
-
 function buildSubject() {
   const form = document.getElementById("review-form");
   const data = new FormData(form);
@@ -208,14 +119,14 @@ document.getElementById("email-button").addEventListener("click", () => {
   const form = document.getElementById("review-form");
   if (!form.reportValidity()) return;
   const subject = encodeURIComponent(buildSubject());
-  const body = encodeURIComponent("שלום,\n\nמצורף טופס הביקורת:\n\n" + formSummary());
+  const body = encodeURIComponent("שלום,\n\nיש לצרף להודעה את קובץ ה-PDF של טופס הביקורת המלא, שנשמר דרך הדפסה / שמירה כ-PDF.");
   window.location.href = `mailto:magnetomix@gmail.com?subject=${subject}&body=${body}`;
 });
 
 document.getElementById("whatsapp-button").addEventListener("click", () => {
   const form = document.getElementById("review-form");
   if (!form.reportValidity()) return;
-  const text = encodeURIComponent("שלום, הנה טופס הביקורת:\n\n" + formSummary());
+  const text = encodeURIComponent("שלום, יש לצרף להודעה את קובץ ה-PDF של טופס הביקורת המלא, שנשמר דרך הדפסה / שמירה כ-PDF.");
   window.open(`https://wa.me/972505811199?text=${text}`, "_blank", "noopener");
 });
 
