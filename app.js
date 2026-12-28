@@ -125,7 +125,7 @@ function buildSubject() {
   return `טופס ביקורת מרכבות האש מחוז צפון${unit ? " - " + unit : ""}${date ? " - " + date : ""}`;
 }
 
-document.getElementById("mailto-button").addEventListener("click", () => {
+document.getElementById("email-button").addEventListener("click", () => {
   const form = document.getElementById("review-form");
   if (!form.reportValidity()) return;
   const subject = encodeURIComponent(buildSubject());
