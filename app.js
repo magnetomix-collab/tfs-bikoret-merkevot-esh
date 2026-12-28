@@ -71,21 +71,22 @@ for (let i = 0; i < reviewItems.length; i++) {
 }
 
 const trafficTable = document.querySelector(".traffic-table");
-for (const item of trafficItems) {
+for (let i = 0; i < trafficItems.length; i++) {
+  const item = trafficItems[i];
   const row = document.createElement("div");
   row.className = "traffic-row";
   row.innerHTML = `
     <span>${item}</span>
-    <select name="traffic_${trafficItems.indexOf(item)}_status" aria-label="${item}: מצב">
+    <select name="traffic_${i}_status" aria-label="${item}: מצב">
       <option value=""></option><option>תקין</option><option>טעות</option><option>לא תקין</option>
     </select>
-    <select name="traffic_${trafficItems.indexOf(item)}_improvement" aria-label="${item}: שיפור">
+    <select name="traffic_${i}_improvement" aria-label="${item}: שיפור">
       <option value=""></option><option>נדרש</option><option>לא נדרש</option>
     </select>
-    <select name="traffic_${trafficItems.indexOf(item)}_issue" aria-label="${item}: תקלה">
+    <select name="traffic_${i}_issue" aria-label="${item}: תקלה">
       <option value=""></option><option>כן</option><option>לא</option>
     </select>
-    <input name="traffic_${trafficItems.indexOf(item)}_notes" aria-label="${item}: הערות" placeholder="הערות">
+    <input name="traffic_${i}_notes" aria-label="${item}: הערות" placeholder="הערות">
   `;
   trafficTable.append(row);
 }
@@ -109,7 +110,14 @@ for (let i = 0; i < equipmentItems.length; i++) {
 function formSummary() {
   const form = document.getElementById("review-form");
   const data = new FormData(form);
-  const lines = [];
+  const sections = {
+    general: { title: "פרטים כלליים", lines: [] },
+    safety: { title: "תדריך בטיחות ואחזקת הטרקטורון בישובים", lines: [] },
+    shed: { title: "סככת טרקטורון כיבוי", lines: [] },
+    vehicle: { title: "פרטי טרקטורון כיבוי", lines: [] },
+    equipment: { title: "סטטוס ציוד נלווה", lines: [] },
+    notes: { title: "דוחות והערות", lines: [] }
+  };
   const baseLabels = {
     unit: "שם יחידה",
     station: "שם התחנה",
@@ -138,18 +146,30 @@ function formSummary() {
     summary: "סיכום כללי",
     commander: "שם מבצע הביקורת"
   };
+  const generalFields = new Set(["unit", "station", "chief", "manager", "volunteers", "crew", "district", "date"]);
+  const vehicleFields = new Set([
+    "vehicle_number", "pump_name", "insurance_primary", "insurance_secondary",
+    "tractor_service", "pump_service", "pump_maintenance", "hose_output", "tank_condition"
+  ]);
+  const notesFields = new Set(["review_notes", "recommendations", "summary", "commander"]);
 
   for (const [key, value] of data.entries()) {
     if (!value) continue;
     if (baseLabels[key]) {
-      lines.push(`${baseLabels[key]}: ${value}`);
+      const section = generalFields.has(key) ? sections.general
+        : key === "maintenance_status" || key === "required_action" ? sections.safety
+          : key === "ppe" || key === "control" || key === "general" ? sections.shed
+            : vehicleFields.has(key) ? sections.vehicle
+              : notesFields.has(key) ? sections.notes
+                : null;
+      if (section) section.lines.push(`${baseLabels[key]}: ${value}`);
       continue;
     }
 
     const reviewMatch = /^review_(\d+)$/.exec(key);
     if (reviewMatch) {
       const index = Number(reviewMatch[1]) - 1;
-      lines.push(`תדריך ${reviewMatch[1]} - ${reviewItems[index]}: ${value}`);
+      sections.safety.lines.push(`תדריך ${reviewMatch[1]} - ${reviewItems[index]}: ${value}`);
       continue;
     }
 
@@ -157,7 +177,7 @@ function formSummary() {
     if (trafficMatch) {
       const index = Number(trafficMatch[1]);
       const fieldLabels = { status: "מצב", improvement: "שיפור", issue: "תקלה", notes: "הערות" };
-      lines.push(`${trafficItems[index]} - ${fieldLabels[trafficMatch[2]]}: ${value}`);
+      sections.shed.lines.push(`${trafficItems[index]} - ${fieldLabels[trafficMatch[2]]}: ${value}`);
       continue;
     }
 
@@ -165,11 +185,15 @@ function formSummary() {
     if (equipmentMatch) {
       const index = Number(equipmentMatch[1]);
       const fieldLabel = equipmentMatch[2] === "count" ? "מפתח" : "מצאי בפועל";
-      lines.push(`${equipmentItems[index][0]} - ${fieldLabel}: ${value}`);
+      sections.equipment.lines.push(`${equipmentItems[index][0]} - ${fieldLabel}: ${value}`);
       continue;
     }
   }
-  return lines.join("\n");
+  const summary = Object.values(sections)
+    .filter(section => section.lines.length)
+    .map(section => `${section.title}\n${section.lines.join("\n")}`)
+    .join("\n\n");
+  return `טופס ביקורת מרכבות האש מחוז צפון\n\n${summary}`;
 }
 
 function buildSubject() {
