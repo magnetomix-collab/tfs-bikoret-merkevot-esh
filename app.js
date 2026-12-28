@@ -125,6 +125,14 @@ function buildSubject() {
   return `טופס ביקורת מרכבות האש מחוז צפון${unit ? " - " + unit : ""}${date ? " - " + date : ""}`;
 }
 
+document.getElementById("mailto-button").addEventListener("click", () => {
+  const form = document.getElementById("review-form");
+  if (!form.reportValidity()) return;
+  const subject = encodeURIComponent(buildSubject());
+  const body = encodeURIComponent("שלום,\n\nמצורף טופס הביקורת:\n\n" + formSummary());
+  window.location.href = `mailto:magnetomix@gmail.com?subject=${subject}&body=${body}`;
+});
+
 document.getElementById("whatsapp-button").addEventListener("click", () => {
   const form = document.getElementById("review-form");
   if (!form.reportValidity()) return;
