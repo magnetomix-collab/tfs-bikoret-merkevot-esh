@@ -110,9 +110,64 @@ function formSummary() {
   const form = document.getElementById("review-form");
   const data = new FormData(form);
   const lines = [];
+  const baseLabels = {
+    unit: "שם יחידה",
+    station: "שם התחנה",
+    chief: "שם מוסך מרכזי",
+    manager: "מפקד תחנה",
+    volunteers: "סד״כ מתנדבים ביחידה",
+    crew: "מספר מתנדבים במרכב",
+    district: "תחנה אזורית",
+    date: "תאריך הבדיקה",
+    maintenance_status: "מצב תחזוקת הכלי",
+    required_action: "פעולה נדרשת",
+    ppe: "ציוד מיגון אישי",
+    control: "שליטה ותפעול מכשיר הקשר",
+    general: "תקינות כללית",
+    vehicle_number: "מספר הרכב",
+    pump_name: "שם משאבה כיבוי",
+    insurance_primary: "תוקף ביטוח",
+    insurance_secondary: "תוקף טסט שנתי",
+    tractor_service: "תאריך טיפול בטרקטורון",
+    pump_service: "תאריך טיפול בכיבוי",
+    pump_maintenance: "תחזוקת משאבה",
+    hose_output: "תפוקת צינור ימים",
+    tank_condition: "מצב מיכלים ומים",
+    review_notes: "התייחסות נציגי היחידה הישובית",
+    recommendations: "התייחסות מבצע הביקורת",
+    summary: "סיכום כללי",
+    commander: "שם מבצע הביקורת"
+  };
+
   for (const [key, value] of data.entries()) {
     if (!value) continue;
-    lines.push(`${key}: ${value}`);
+    if (baseLabels[key]) {
+      lines.push(`${baseLabels[key]}: ${value}`);
+      continue;
+    }
+
+    const reviewMatch = /^review_(\d+)$/.exec(key);
+    if (reviewMatch) {
+      const index = Number(reviewMatch[1]) - 1;
+      lines.push(`תדריך ${reviewMatch[1]} - ${reviewItems[index]}: ${value}`);
+      continue;
+    }
+
+    const trafficMatch = /^traffic_(\d+)_(status|improvement|issue|notes)$/.exec(key);
+    if (trafficMatch) {
+      const index = Number(trafficMatch[1]);
+      const fieldLabels = { status: "מצב", improvement: "שיפור", issue: "תקלה", notes: "הערות" };
+      lines.push(`${trafficItems[index]} - ${fieldLabels[trafficMatch[2]]}: ${value}`);
+      continue;
+    }
+
+    const equipmentMatch = /^equipment_(\d+)_(count|actual)$/.exec(key);
+    if (equipmentMatch) {
+      const index = Number(equipmentMatch[1]);
+      const fieldLabel = equipmentMatch[2] === "count" ? "מפתח" : "מצאי בפועל";
+      lines.push(`${equipmentItems[index][0]} - ${fieldLabel}: ${value}`);
+      continue;
+    }
   }
   return lines.join("\n");
 }
