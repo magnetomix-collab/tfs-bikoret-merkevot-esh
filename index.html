@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>טופס ביקורת מרכבות האש מחוז צפון</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div class="agency">כבאות והצלה לישראל<br>מחוז צפון<br>מטה מחוז<br>סגן מפקד מחוז</div>
+      <div class="title">
+        <h1>טופס ביקורת מרכבות האש מחוז צפון</h1>
+        <p>כבאות והצלה</p>
+      </div>
+      <div class="seal" aria-label="סמל משטרת כבאות והצלה">כ.ה</div>
+    </header>
+
+    <form id="review-form">
+      <section class="panel">
+        <h2>פרטים כלליים</h2>
+        <div class="grid two">
+          <label>שם יחידה<input name="unit"></label>
+          <label>שם התחנה<input name="station"></label>
+          <label>שם מוסך מרכזי<input name="chief"></label>
+          <label>מפקד תחנה<input name="manager"></label>
+          <label>סד"כ מתנדבים ביחידה<input name="volunteers" type="number" min="0"></label>
+          <label>מספר מתנדבים במרכב<input name="crew" type="number" min="0"></label>
+          <label>תחנה אזורית<input name="district"></label>
+          <label>תאריך הבדיקה
+            <input name="date" type="date" value="">
+          </label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>תדריך בטיחות ואחזקת הטרקטורון בישובים</h2>
+        <div id="checklist-items" class="review-checklist"></div>
+
+        <div class="grid checklist-table">
+          <div class="table-title">סיכום הבדיקות</div>
+          <label>מצב תחזוקת כלי: <select name="maintenance_status"><option value=""></option><option>תקין</option><option>דורש טיפול</option><option>לא תקין</option></select></label>
+          <label>פעולה נדרשת: <textarea name="required_action" rows="3"></textarea></label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>סככת טרקטורון כיבוי</h2>
+        <div class="traffic-table">
+          <div class="traffic-head"><span>סעיף</span><span>תקין</span><span>טעות<br>שיפור</span><span>לא תקין</span><span>הערות</span></div>
+        </div>
+        <div class="grid two">
+          <label>ציוד מיגון אישי
+            <select name="ppe"><option value=""></option><option>תקין</option><option>חלקי</option><option>לא תקין</option></select>
+          </label>
+          <label>שליטה ותפעול מכשיר הקשר
+            <select name="control"><option value=""></option><option>תקין</option><option>חלקי</option><option>לא תקין</option></select>
+          </label>
+          <label>תקינות כללית
+            <select name="general"><option value=""></option><option>תקין</option><option>חלקי</option><option>לא תקין</option></select>
+          </label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>פרטי טרקטורון כיבוי</h2>
+        <div class="grid two">
+          <label>מספר הרכב<input name="vehicle_number"></label>
+          <label>שם משאבה כיבוי<input name="pump_name"></label>
+          <label>תוקף ביטוח<input name="insurance_primary" type="date"></label>
+          <label>תוקף טסט שנתי<input name="insurance_secondary" type="date" value=""></label>
+          <label>תאריך טיפול בטרקטורון<input name="tractor_service" type="date" value=""></label>
+          <label>תאריך טיפול בכיבוי<input name="pump_service" type="date" value=""></label>
+          <label>תחזוקת משאבה<input name="pump_maintenance"></label>
+          <label>תפוקת צינור ימים<input name="hose_output"></label>
+          <label>מצב מיכלים ומים<select name="tank_condition"><option value=""></option><option>תקין</option><option>דורש טיפול</option><option>לא תקין</option></select></label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>סטטוס ציוד נלווה</h2>
+        <div class="equipment-table" id="equipment-table"></div>
+      </section>
+
+      <section class="panel">
+        <h2>דוחות והערות</h2>
+        <label>התייחסות נציגי היחידה הישובית<textarea name="review_notes" rows="5"></textarea></label>
+        <label>התייחסות מבצע הביקורת<textarea name="recommendations" rows="5"></textarea></label>
+        <label>סיכום כללי<textarea name="summary" rows="5"></textarea></label>
+        <label>שם מבצע הביקורת<input name="commander"></label>
+      </section>
+
+      <div class="actions">
+        <button type="button" id="email-button" class="primary">שליחה ישירה למייל</button>
+        <button type="button" id="whatsapp-button" class="whatsapp">שליחה לווטסאפ</button>
+        <button type="button" id="print-button" class="secondary">הדפסה / שמירה כ-PDF</button>
+      </div>
+    </form>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
