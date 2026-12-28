@@ -125,42 +125,6 @@ function buildSubject() {
   return `טופס ביקורת מרכבות האש מחוז צפון${unit ? " - " + unit : ""}${date ? " - " + date : ""}`;
 }
 
-document.getElementById("email-button").addEventListener("click", () => {
-  const form = document.getElementById("review-form");
-  if (!form.reportValidity()) return;
-  const status = document.getElementById("submit-status");
-  const button = document.getElementById("email-button");
-  button.disabled = true;
-  status.textContent = "שולח את הטופס...";
-
-  const payload = new FormData();
-  payload.append("_subject", buildSubject());
-  payload.append("_template", "table");
-  payload.append("_captcha", "false");
-  for (const [key, value] of new FormData(form).entries()) {
-    if (value !== "") payload.append(key, value);
-  }
-
-  fetch("https://formsubmit.co/ajax/magnetomix@gmail.com", {
-    method: "POST",
-    body: payload,
-    headers: { "Accept": "application/json" }
-  })
-    .then(async (response) => {
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || result.success === false) {
-        throw new Error(result.message || "השליחה נכשלה.");
-      }
-      status.textContent = "הטופס נשלח בהצלחה למייל magnetomix@gmail.com.";
-    })
-    .catch((error) => {
-      status.textContent = `לא ניתן לשלוח כרגע: ${error.message}`;
-    })
-    .finally(() => {
-      button.disabled = false;
-    });
-});
-
 document.getElementById("whatsapp-button").addEventListener("click", () => {
   const form = document.getElementById("review-form");
   if (!form.reportValidity()) return;
